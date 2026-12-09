@@ -222,7 +222,12 @@ void init_adc() {
     adc_init();
     adc_gpio_init(PIN_PALETTE_ADC);
     gpio_pull_up(PIN_PALETTE_ADC);
-    adc_select_input(3);
+
+    if (PIN_PALETTE_ADC >= 26 && PIN_PALETTE_ADC <= 29) {
+        adc_select_input(PIN_PALETTE_ADC - 26);
+    } else {
+        adc_select_input(0);
+    }
 }
 
 void init_gpio() {
@@ -268,11 +273,21 @@ ili9341::Config init_lcd_config() {
 void update_hardware_controls(ili9341::ILI9341& lcd, uint16_t* buf, bool* show_osd) {
 #ifdef VERSION_V1_0
     #ifndef ENABLE_BW_DITHER
-    static uint8_t last_idx = 0xFF;
-    uint8_t idx = get_selected_palette_index();
-    if (idx != last_idx) {
-        gb_colors = PALETTE_LIST[idx];
-        last_idx = idx;
+    static uint16_t initial_adc = adc_read();
+    static bool palette_pot_moved = false;
+    static uint8_t last_idx = get_active_palette_index();
+    uint16_t adc = adc_read();
+
+    if (!palette_pot_moved && abs((int)adc - (int)initial_adc) > 100) {
+        palette_pot_moved = true;
+    }
+    if (palette_pot_moved) {
+        uint8_t idx = get_selected_palette_index();
+        if (idx != last_idx) {
+            gb_colors = PALETTE_LIST[idx];
+            last_idx = idx;
+            set_active_palette_index(idx);
+        }
     }
     #endif
 #endif

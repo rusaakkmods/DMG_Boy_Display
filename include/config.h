@@ -41,8 +41,14 @@ constexpr float DISPLAY_SCALE = 1.6f;
 #define DISPLAY_ROTATION    ili9341::ROTATION_270
 #define FILL_COLOR          ili9341::BLACK
 
-constexpr int16_t X_OFF_BASE = 47;
-constexpr int16_t Y_OFF_BASE = 2;
+#ifndef X_OFF_BASE_OVERRIDE
+#define X_OFF_BASE_OVERRIDE 47
+#endif
+#ifndef Y_OFF_BASE_OVERRIDE
+#define Y_OFF_BASE_OVERRIDE 2
+#endif
+constexpr int16_t X_OFF_BASE = X_OFF_BASE_OVERRIDE;
+constexpr int16_t Y_OFF_BASE = Y_OFF_BASE_OVERRIDE;
 constexpr int SCALED_W = static_cast<int>(DMG_W * DISPLAY_SCALE + 0.5f);
 constexpr int SCALED_H = static_cast<int>(DMG_H * DISPLAY_SCALE + 0.5f);
 constexpr int16_t X_OFF_DEFAULT = X_OFF_BASE;
