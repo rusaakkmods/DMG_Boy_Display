@@ -34,6 +34,9 @@ extern const uint16_t* const PALETTE_LIST[];
 extern const char* const PALETTE_NAMES[];
 extern const size_t NUM_PALETTES;
 
+uint8_t get_palette_index(const uint16_t* palette);
+uint8_t get_default_palette_index();
+
 // Dither configuration
 #ifdef ENABLE_BW_DITHER
     extern const uint16_t BW_BLACK;

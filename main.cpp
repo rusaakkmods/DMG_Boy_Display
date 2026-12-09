@@ -46,11 +46,20 @@ static void init_hardware(ili9341::ILI9341& lcd) {
 }
 
 static void load_saved_settings() {
-#if defined(VERSION_V1_1) && !defined(ENABLE_BW_DITHER)
+#ifndef ENABLE_BW_DITHER
+#if defined(VERSION_V1_1)
     uint8_t saved_palette = load_palette_from_eeprom();
     gb_colors = PALETTE_LIST[saved_palette];
     set_active_palette_index(saved_palette);
     save_palette_to_eeprom(saved_palette);
+#else
+    uint8_t adc_palette = get_selected_palette_index();
+    if (adc_palette >= NUM_PALETTES) {
+        adc_palette = get_default_palette_index();
+    }
+    gb_colors = PALETTE_LIST[adc_palette];
+    set_active_palette_index(adc_palette);
+#endif
 #endif
 
 #ifdef VERSION_V1_1

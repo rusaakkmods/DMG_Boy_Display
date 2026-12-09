@@ -52,6 +52,24 @@ const char* const PALETTE_NAMES[] = {
 
 const size_t NUM_PALETTES = sizeof(PALETTE_LIST) / sizeof(PALETTE_LIST[0]);
 
+uint8_t get_palette_index(const uint16_t* palette) {
+    for (size_t i = 0; i < NUM_PALETTES; i++) {
+        bool matches = true;
+        for (size_t color = 0; color < 4; color++) {
+            if (PALETTE_LIST[i][color] != palette[color]) {
+                matches = false;
+                break;
+            }
+        }
+        if (matches) return static_cast<uint8_t>(i);
+    }
+    return 0;
+}
+
+uint8_t get_default_palette_index() {
+    return get_palette_index(DEFAULT_PALETTE_NAME);
+}
+
 #ifdef ENABLE_BW_DITHER
     const uint16_t BW_BLACK = 0x0000;
     const uint16_t BW_WHITE = 0xFFFF;

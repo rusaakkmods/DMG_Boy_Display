@@ -10,6 +10,8 @@ print_usage() {
     echo "  --dither-best       Enable best quality BW dithering"
     echo "  --spi-40            Set SPI speed to 40MHz (stable)"
     echo "  --spi-62.5          Set SPI speed to 62.5MHz (fast, default)"
+    echo "  --offset-x=N        Set X offset relative to default (+/- pixels)"
+    echo "  --offset-y=N        Set Y offset relative to default (+/- pixels)"
     echo "  --clean             Clean build directory first"
     echo "  --help              Show this help"
     echo ""
@@ -24,6 +26,22 @@ print_usage() {
 # Parse command line arguments
 CMAKE_ARGS=""
 CLEAN_BUILD=false
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Locate Ninja from PATH or the Pico SDK installation
+NINJA_BIN="$(command -v ninja || true)"
+if [ -z "$NINJA_BIN" ] && [ -x "$HOME/.pico-sdk/ninja/v1.12.1/ninja" ]; then
+    NINJA_BIN="$HOME/.pico-sdk/ninja/v1.12.1/ninja"
+fi
+
+if [ -z "$NINJA_BIN" ]; then
+    echo "Error: Ninja not found. Install Ninja or add it to PATH." >&2
+    exit 1
+fi
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -45,6 +63,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --spi-62.5)
             CMAKE_ARGS="$CMAKE_ARGS -DSPI_SPEED=62.5"
+            shift
+            ;;
+        --offset-x=*)
+            CMAKE_ARGS="$CMAKE_ARGS -DOFFSET_X=${1#*=}"
+            shift
+            ;;
+        --offset-y=*)
+            CMAKE_ARGS="$CMAKE_ARGS -DOFFSET_Y=${1#*=}"
             shift
             ;;
         --clean)
@@ -77,15 +103,15 @@ cd build
 
 # Configure and build
 echo "Configuring project with options: $CMAKE_ARGS"
-cmake .. -G Ninja $CMAKE_ARGS
+cmake .. -G Ninja -DCMAKE_MAKE_PROGRAM="$NINJA_BIN" $CMAKE_ARGS
 
 echo "Building both variants..."
-ninja
+"$NINJA_BIN"
 
 echo ""
 echo "Build Results:"
 echo "=============="
-ls -la *.uf2 | grep -E "(v1_0|v1_1)"
+ls -la *.uf2 2>/dev/null | grep -E "(v1_0|v1_1)" || true
 
 echo ""
 echo "Files ready for flashing:"

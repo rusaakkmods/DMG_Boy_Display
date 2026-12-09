@@ -63,6 +63,10 @@ option(ENABLE_BW_DITHER "Enable black & white dithering" OFF)
 set(DITHER_MODE "FAST" CACHE STRING "Dithering algorithm: FAST or BEST")
 set_property(CACHE DITHER_MODE PROPERTY STRINGS "FAST" "BEST")
 
+# Display offset overrides (relative to hardware default)
+set(OFFSET_X "0" CACHE STRING "X offset relative to default")
+set(OFFSET_Y "0" CACHE STRING "Y offset relative to default")
+
 # SPI speed selection
 set(SPI_SPEED "62.5" CACHE STRING "SPI clock speed in MHz: 40 or 62.5")
 set_property(CACHE SPI_SPEED PROPERTY STRINGS "40" "62.5")
@@ -115,6 +119,14 @@ function(apply_build_options target_name)
     else()
         target_compile_definitions(${target_name} PRIVATE SPI_SPEED_62_5MHZ)
     endif()
+    
+    # Embed display offset overrides
+    math(EXPR X_OFF_BASE_VALUE "47 + ${OFFSET_X}")
+    math(EXPR Y_OFF_BASE_VALUE "2 + ${OFFSET_Y}")
+    target_compile_definitions(${target_name} PRIVATE
+        X_OFF_BASE_OVERRIDE=${X_OFF_BASE_VALUE}
+        Y_OFF_BASE_OVERRIDE=${Y_OFF_BASE_VALUE}
+    )
     
     # Embed git version
     target_compile_definitions(${target_name} PRIVATE

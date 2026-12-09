@@ -8,7 +8,8 @@
 #include "palettes.hpp"
 
 #define EEPROM_SETTINGS_ADDR 0x00
-#define SETTINGS_MAGIC 0xA5
+// Change this version whenever palette/offset defaults must replace legacy EEPROM settings.
+#define SETTINGS_MAGIC 0xA6
 
 struct SettingsPackage {
     uint8_t magic;
@@ -22,16 +23,6 @@ struct SettingsPackage {
 static SettingsPackage current_settings = {0, 0, X_OFF_BASE, Y_OFF_BASE, 0};
 static bool settings_loaded = false;
 static bool eeprom_available = false;
-
-static uint8_t get_default_palette_index() {
-    const uint16_t* default_palette = DEFAULT_PALETTE_NAME;
-    for (size_t i = 0; i < NUM_PALETTES; i++) {
-        if (PALETTE_LIST[i] == default_palette) {
-            return i;
-        }
-    }
-    return 0;
-}
 
 void init_eeprom() {
     i2c_init(I2C_CHANNEL, 100 * 1000);
